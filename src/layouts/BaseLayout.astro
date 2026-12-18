@@ -1,7 +1,12 @@
 ---
 import '../styles/global.css';
 const { title = 'Ashil — Personal website', description = 'Notes, projects, experiments and things worth keeping.', active = 'home', section = 'home' } = Astro.props;
-const links = [{ name: 'Home', href: '/home/', key: 'home' }, { name: 'Project', href: '/project/', key: 'project' }, { name: 'Blog', href: '/blog/', key: 'blog' }];
+const base = import.meta.env.BASE_URL;
+const links = [
+  { name: 'Home', href: `${base}home/`, key: 'home' },
+  { name: 'Project', href: `${base}project/`, key: 'project' },
+  { name: 'Blog', href: `${base}blog/`, key: 'blog' }
+];
 ---
 <!doctype html>
 <html lang="en">
@@ -18,18 +23,18 @@ const links = [{ name: 'Home', href: '/home/', key: 'home' }, { name: 'Project',
   <body class="site-page" data-section={section}>
     <canvas class="wave-background" id="wave-background" aria-hidden="true"></canvas>
     <header class="site-header">
-      <a class="wordmark" href="/" aria-label="Ashil home">ashil<span>.</span></a>
+      <a class="wordmark" href={base} aria-label="Ashil home">ashil<span>.</span></a>
       <nav class="main-nav" aria-label="Main navigation">
         {links.map((link) => <a href={link.href} class:list={{ active: active === link.key }} aria-current={active === link.key ? 'page' : undefined}>{link.name}</a>)}
       </nav>
       <div class="account-area">
         <span id="account-status" class="account-status" aria-live="polite"></span>
-        <a id="login-open" class="login-button" href="/home/#login">Admin <span aria-hidden="true">↗</span></a>
+        <a id="login-open" class="login-button" href={`${base}home/#login`}> Admin <span aria-hidden="true">↗</span></a>
         <button id="logout-button" class="login-button hidden" type="button">Log out</button>
       </div>
     </header>
     <main id="site-main"><slot /></main>
-    <footer class="site-footer"><a class="footer-mark" href="/">ashil<span>.</span></a><span>Made to collect thoughts.</span><span>© {new Date().getFullYear()}</span></footer>
+    <footer class="site-footer"><a class="footer-mark" href={base}>ashil<span>.</span></a><span>Made to collect thoughts.</span><span>© {new Date().getFullYear()}</span></footer>
 
     <script is:inline>
       (() => {
