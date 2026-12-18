@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 const { title = 'Ashil — Personal website', description = 'Notes, projects, experiments and things worth keeping.', active = 'home', section = 'home' } = Astro.props;
-const base = import.meta.env.BASE_URL;
+const base = '/ashil-portfolio/';
 const links = [
   { name: 'Home', href: `${base}home/`, key: 'home' },
   { name: 'Project', href: `${base}project/`, key: 'project' },
