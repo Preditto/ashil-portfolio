@@ -1,0 +1,87 @@
+---
+import '../styles/global.css';
+const { title = 'Ashil — Personal website', description = 'Notes, projects, experiments and things worth keeping.', active = 'home', section = 'home' } = Astro.props;
+const links = [{ name: 'Home', href: '/home/', key: 'home' }, { name: 'Project', href: '/project/', key: 'project' }, { name: 'Blog', href: '/blog/', key: 'blog' }];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f8f7f3" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body class="site-page" data-section={section}>
+    <canvas class="wave-background" id="wave-background" aria-hidden="true"></canvas>
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Ashil home">ashil<span>.</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        {links.map((link) => <a href={link.href} class:list={{ active: active === link.key }} aria-current={active === link.key ? 'page' : undefined}>{link.name}</a>)}
+      </nav>
+      <div class="account-area">
+        <span id="account-status" class="account-status" aria-live="polite"></span>
+        <a id="login-open" class="login-button" href="/home/#login">Admin <span aria-hidden="true">↗</span></a>
+        <button id="logout-button" class="login-button hidden" type="button">Log out</button>
+      </div>
+    </header>
+    <main id="site-main"><slot /></main>
+    <footer class="site-footer"><a class="footer-mark" href="/">ashil<span>.</span></a><span>Made to collect thoughts.</span><span>© {new Date().getFullYear()}</span></footer>
+
+    <script is:inline>
+      (() => {
+        const canvas = document.getElementById('wave-background');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let width = 0, height = 0, frame = 0;
+        const waves = Array.from({ length: 38 }, (_, i) => ({
+          y: i / 37,
+          amplitude: 7 + (i % 7) * 2.4,
+          frequency: 0.003 + (i % 6) * 0.00022,
+          phase: i * 0.61,
+          speed: 0.0015 + (i % 5) * 0.00035,
+          opacity: 0.075 + (i % 4) * 0.014
+        }));
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = Math.max(document.documentElement.scrollHeight, window.innerHeight);
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          canvas.style.width = width + 'px';
+          canvas.style.height = height + 'px';
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          draw();
+        }
+        function draw() {
+          ctx.clearRect(0, 0, width, height);
+          waves.forEach((wave, i) => {
+            ctx.beginPath();
+            const baseY = wave.y * height;
+            for (let x = -4; x <= width + 4; x += 6) {
+              const broad = Math.sin(x * wave.frequency + frame * wave.speed + wave.phase) * wave.amplitude;
+              const fine = Math.sin(x * wave.frequency * 2.1 - frame * wave.speed * 0.7 + i) * 2.2;
+              const y = baseY + broad + fine;
+              if (x === -4) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = 'rgba(157, 111, 82, ' + wave.opacity + ')';
+            ctx.lineWidth = i % 6 === 0 ? 1.1 : 0.7;
+            ctx.stroke();
+          });
+        }
+        function animate() {
+          frame += 1;
+          draw();
+          if (!reduceMotion) requestAnimationFrame(animate);
+        }
+        window.addEventListener('resize', resize, { passive: true });
+        resize();
+        if (!reduceMotion) requestAnimationFrame(animate);
+      })();
+    </script>
+  </body>
+</html>
